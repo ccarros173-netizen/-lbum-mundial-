@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Álbum Mundial 2026 🏆</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet"/>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#f5f0e8;font-family:'Nunito',sans-serif;min-height:100vh;}
+    #root{max-width:860px;margin:0 auto;padding-bottom:80px;}
+    .header{background:linear-gradient(135deg,#e8f5e0 0%,#fff9ec 50%,#fce8e8 100%);border-bottom:3px solid #e0d8cc;padding:20px 20px 16px;position:sticky;top:0;z-index:100;}
+    .header-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+    .trophy{font-size:2.4rem;animation:bounce 2s infinite;}
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    .title-block h1{font-family:'Pacifico',cursive;font-size:1.5rem;color:#2d6a2d;line-height:1.1;text-shadow:2px 2px 0 #b8e0b8;}
+    .title-block p{font-size:0.68rem;color:#aaa;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+    .header-actions{margin-left:auto;display:flex;gap:6px;align-items:center;}
+    .edit-badge{background:#d4f5d4;border:2px solid #5cb85c;color:#2d6a2d;font-size:0.65rem;font-weight:900;padding:4px 10px;border-radius:20px;display:flex;align-items:center;gap:5px;letter-spacing:1px;}
+    .edit-dot{width:7px;height:7px;background:#5cb85c;border-radius:50%;animation:blink 1s infinite;}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+    .view-badge{background:#e8f0ff;border:2px solid #b0c4f0;color:#4a6abf;font-size:0.65rem;font-weight:900;padding:4px 10px;border-radius:20px;letter-spacing:1px;}
+    .hbtn{background:#fff;border:2px solid #e0d8cc;color:#888;font-family:'Nunito',sans-serif;font-size:0.72rem;font-weight:900;padding:6px 11px;border-radius:20px;cursor:pointer;transition:all 0.2s;}
+    .hbtn:hover{background:#f0fff0;border-color:#5cb85c;color:#2d6a2d;}
+    .hbtn.active{background:#fff3cd;border-color:#f0a500;color:#b07800;}
+    .stats-row{display:flex;gap:8px;margin-bottom:12px;}
+    .stat-card{flex:1;border-radius:14px;padding:10px 8px;text-align:center;border:2px solid;}
+    .sc-green{background:#e8f7e8;border-color:#b8e0b8;}
+    .sc-yellow{background:#fff8e1;border-color:#ffe082;}
+    .sc-gray{background:#f5f5f5;border-color:#e0e0e0;}
+    .stat-num{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:2px;line-height:1;}
+    .sc-green .stat-num{color:#2e7d32;}
+    .sc-yellow .stat-num{color:#f57f17;}
+    .sc-gray .stat-num{color:#bbb;}
+    .stat-label{font-size:0.6rem;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;margin-top:2px;color:#bbb;}
+    .progress-wrap{display:flex;align-items:center;gap:10px;}
+    .progress-track{flex:1;height:10px;background:#e0d8cc;border-radius:20px;overflow:hidden;}
+    .progress-fill{height:100%;background:linear-gradient(90deg,#66bb6a,#43a047);border-radius:20px;transition:width 0.6s;box-shadow:0 2px 6px #66bb6a55;}
+    .progress-pct{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:#2e7d32;min-width:44px;text-align:right;letter-spacing:1px;}
+    .tabs-row{display:flex;gap:5px;padding:14px 20px 0;overflow-x:auto;scrollbar-width:none;}
+    .tabs-row::-webkit-scrollbar{display:none;}
+    .tab-btn{font-family:'Nunito',sans-serif;font-weight:900;font-size:0.78rem;padding:7px 13px;border:2px solid #e0d8cc;border-radius:20px;background:#fff;color:#bbb;cursor:pointer;transition:all 0.18s;white-space:nowrap;}
+    .tab-btn:hover{border-color:#b8e0b8;color:#2e7d32;background:#f0fff0;}
+    .tab-btn.active{background:#2e7d32;border-color:#2e7d32;color:#fff;box-shadow:0 3px 10px #2e7d3244;}
+    .tab-btn.special.active{background:#1565c0;border-color:#1565c0;color:#fff;box-shadow:0 3px 10px #1565c044;}
+    .tab-btn.cc.active{background:#e65100;border-color:#e65100;color:#fff;box-shadow:0 3px 10px #e6510044;}
+    .legend{display:flex;gap:12px;padding:12px 20px 0;flex-wrap:wrap;}
+    .leg-item{display:flex;align-items:center;gap:5px;font-size:0.72rem;font-weight:800;color:#bbb;}
+    .leg-dot{width:12px;height:12px;border-radius:4px;}
+    .ld-empty{background:#ece8e0;border:2px solid #ddd;}
+    .ld-owned{background:#c8e6c9;border:2px solid #66bb6a;}
+    .ld-dup{background:#ffe0b2;border:2px solid #ffa726;}
+    .leg-hint{margin-left:auto;font-size:0.65rem;color:#bbb;font-weight:800;}
+    .section{padding:14px 20px;}
+    .sec-title{font-family:'Pacifico',cursive;font-size:1.2rem;color:#1a237e;margin-bottom:3px;}
+    .sec-sub{font-size:0.68rem;color:#bbb;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+    .fwc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+    .fwc-slot{aspect-ratio:2/3;border-radius:10px;border:2px solid #ece8e0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all 0.15s;}
+    .fwc-slot.editable{cursor:pointer;}
+    .fwc-slot.editable:hover{transform:scale(1.07);border-color:#1565c0;}
+    .fwc-slot.owned{background:#e3f2fd;border-color:#64b5f6;box-shadow:0 2px 8px #64b5f633;}
+    .fwc-slot.duplicate{background:#fff3e0;border-color:#ffa726;}
+    .fwc-num{font-family:'Bebas Neue',sans-serif;font-size:0.8rem;letter-spacing:1px;color:#ddd;}
+    .fwc-slot.owned .fwc-num{color:#1565c0;}
+    .fwc-slot.duplicate .fwc-num{color:#e65100;}
+    .fwc-icon{font-size:0.75rem;}
+    .cc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+    .cc-slot{border-radius:12px;border:2px solid #ffe0b2;background:#fff8f0;display:flex;align-items:center;gap:9px;padding:10px 12px;transition:all 0.15s;}
+    .cc-slot.editable{cursor:pointer;}
+    .cc-slot.editable:hover{border-color:#ff7043;transform:scale(1.02);}
+    .cc-slot.owned{background:#e8f5e9;border-color:#66bb6a;}
+    .cc-slot.duplicate{background:#fff3e0;border-color:#ffa726;}
+    .cc-num{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:#ffb74d;min-width:30px;}
+    .cc-slot.owned .cc-num{color:#43a047;}
+    .cc-slot.duplicate .cc-num{color:#fb8c00;}
+    .cc-name{font-size:0.73rem;font-weight:900;color:#bf360c;flex:1;line-height:1.2;}
+    .cc-slot.owned .cc-name{color:#2e7d32;}
+    .cc-slot.duplicate .cc-name{color:#e65100;}
+    .cc-state{font-size:0.9rem;}
+    .cc-note{font-size:0.7rem;color:#bf360c;background:#fff3e0;border:2px solid #ffcc80;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:800;}
+    .group-header{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;}
+    .group-letter{font-family:'Bebas Neue',sans-serif;font-size:3.5rem;color:#e8e0d8;line-height:1;letter-spacing:2px;}
+    .group-word{font-family:'Pacifico',cursive;font-size:1.1rem;color:#2e7d32;}
+    .team-card{background:#fff;border:2px solid #ece8e0;border-radius:14px;margin-bottom:8px;overflow:hidden;transition:all 0.2s;box-shadow:0 2px 6px #0000000a;}
+    .team-card:hover{border-color:#b8e0b8;box-shadow:0 4px 12px #00000012;}
+    .team-header{display:flex;align-items:center;gap:9px;padding:12px 14px;cursor:pointer;user-select:none;}
+    .team-flag{font-size:1.5rem;}
+    .team-name-txt{font-size:1rem;font-weight:900;color:#333;flex:1;}
+    .mbadge{font-size:0.62rem;font-weight:900;padding:3px 8px;border-radius:12px;}
+    .mb-owned{background:#c8e6c9;color:#2e7d32;}
+    .mb-dup{background:#ffe0b2;color:#e65100;}
+    .mb-miss{background:#f5f5f5;color:#bbb;}
+    .expand-arrow{color:#ddd;font-size:0.85rem;transition:transform 0.25s;}
+    .expand-arrow.open{transform:rotate(180deg);}
+    .card-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:3px 13px 13px;}
+    .card-slot{aspect-ratio:2/3;border-radius:8px;border:2px solid #ece8e0;background:#fafafa;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all 0.15s;}
+    .card-slot.editable{cursor:pointer;}
+    .card-slot.editable:hover{transform:scale(1.07);border-color:#66bb6a;}
+    .card-slot.owned{background:#e8f5e9;border-color:#66bb6a;box-shadow:0 2px 6px #66bb6a22;}
+    .card-slot.duplicate{background:#fff3e0;border-color:#ffa726;}
+    .card-lbl{font-size:0.55rem;font-weight:900;color:#ddd;text-align:center;padding:0 2px;line-height:1.2;}
+    .card-slot.owned .card-lbl{color:#2e7d32;}
+    .card-slot.duplicate .card-lbl{color:#e65100;}
+    .card-icon{font-size:0.7rem;}
+    .dup-panel{margin:14px 20px;background:#fff;border:2px solid #ffe0b2;border-radius:16px;padding:18px;box-shadow:0 3px 12px #ffa72622;}
+    .dup-title{font-family:'Pacifico',cursive;font-size:1.2rem;color:#e65100;margin-bottom:12px;}
+    .dup-empty{color:#ccc;font-size:0.9rem;text-align:center;padding:20px;font-weight:800;}
+    .dup-sec-label{font-size:0.63rem;font-weight:900;letter-spacing:2px;color:#ffb74d;text-transform:uppercase;margin:10px 0 5px;}
+    .dup-grid{display:flex;flex-wrap:wrap;gap:5px;}
+    .dup-tag{background:#fff3e0;border:2px solid #ffcc80;border-radius:20px;padding:4px 12px;font-size:0.72rem;font-weight:800;color:#e65100;}
+    .modal-overlay{position:fixed;inset:0;background:#00000066;z-index:999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+    .modal-box{background:#fff;border-radius:24px;padding:32px 26px;width:90%;max-width:340px;text-align:center;box-shadow:0 20px 60px #00000030;}
+    .modal-box h2{font-family:'Pacifico',cursive;font-size:1.5rem;color:#2e7d32;margin-bottom:6px;}
+    .modal-box p{font-size:0.82rem;color:#aaa;font-weight:800;letter-spacing:1px;margin-bottom:20px;}
+    .pin-input{width:100%;background:#f5f5f5;border:2px solid #e0e0e0;border-radius:12px;color:#333;font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:8px;text-align:center;padding:12px;outline:none;margin-bottom:12px;transition:border 0.2s;}
+    .pin-input:focus{border-color:#66bb6a;}
+    .pin-error{color:#e53935;font-size:0.78rem;font-weight:900;margin-bottom:10px;}
+    .btn{width:100%;padding:13px;border-radius:12px;font-family:'Nunito',sans-serif;font-weight:900;font-size:1rem;cursor:pointer;border:none;transition:all 0.2s;}
+    .btn-green{background:#2e7d32;color:#fff;box-shadow:0 4px 12px #2e7d3244;}
+    .btn-green:hover{background:#1b5e20;}
+    .btn-ghost{background:transparent;border:2px solid #e0e0e0;color:#aaa;margin-top:8px;}
+    .loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:40px;color:#ccc;font-weight:900;font-size:0.9rem;letter-spacing:2px;}
+    .spinner{width:20px;height:20px;border:3px solid #e0e0e0;border-top-color:#66bb6a;border-radius:50%;animation:spin 0.8s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:500px){.cc-grid{grid-template-columns:1fr;}.fwc-grid{grid-template-columns:repeat(4,1fr);}}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const FIREBASE_CONFIG = {
+  apiKey:"AIzaSyDw5It599GTp05jbx01FROM5T_dQkRMPTI",
+  authDomain:"mi-album-mundial.firebaseapp.com",
+  databaseURL:"https://mi-album-mundial-default-rtdb.firebaseio.com",
+  projectId:"mi-album-mundial",
+  storageBucket:"mi-album-mundial.firebasestorage.app",
+  messagingSenderId:"166300669949",
+  appId:"1:166300669949:web:c4564c089988309b5a2b94"
+};
+const EDIT_PIN="1234";
+firebase.initializeApp(FIREBASE_CONFIG);
+const db=firebase.database();
+const FWC_CARDS=Array.from({length:20},(_,i)=>({id:`FWC-${i}`,label:`FWC ${i+1}`}));
+const CC_PLAYERS=["Lamine Yamal","Joshua Kimmich","Harry Kane","Santiago Giménez","Josko Gvardiol","Federico Valverde","Jeferson Lerma","Enner Valencia","Gabriel Magalhaes","Virgil Van Dijk","Alphonso Davies","Emiliano Martínez","Raúl Jiménez","Lautaro Martínez"];
+const CC_CARDS=CC_PLAYERS.map((name,i)=>({id:`CC-${i}`,label:`CC${i+1}`,name}));
+const GROUPS={A:{teams:[{name:"USA",flag:"🇺🇸"},{name:"Panamá",flag:"🇵🇦"},{name:"Bolivia",flag:"🇧🇴"},{name:"Argelia",flag:"🇩🇿"}]},B:{teams:[{name:"México",flag:"🇲🇽"},{name:"Jamaica",flag:"🇯🇲"},{name:"Venezuela",flag:"🇻🇪"},{name:"Senegal",flag:"🇸🇳"}]},C:{teams:[{name:"Canadá",flag:"🇨🇦"},{name:"Honduras",flag:"🇭🇳"},{name:"Ecuador",flag:"🇪🇨"},{name:"Marruecos",flag:"🇲🇦"}]},D:{teams:[{name:"Argentina",flag:"🇦🇷"},{name:"Uruguay",flag:"🇺🇾"},{name:"Turquía",flag:"🇹🇷"},{name:"Nigeria",flag:"🇳🇬"}]},E:{teams:[{name:"Brasil",flag:"🇧🇷"},{name:"Colombia",flag:"🇨🇴"},{name:"Australia",flag:"🇦🇺"},{name:"Camerún",flag:"🇨🇲"}]},F:{teams:[{name:"Francia",flag:"🇫🇷"},{name:"Bélgica",flag:"🇧🇪"},{name:"Arabia Saudita",flag:"🇸🇦"},{name:"Corea del Sur",flag:"🇰🇷"}]},G:{teams:[{name:"España",flag:"🇪🇸"},{name:"Suiza",flag:"🇨🇭"},{name:"Ucrania",flag:"🇺🇦"},{name:"Costa de Marfil",flag:"🇨🇮"}]},H:{teams:[{name:"Alemania",flag:"🇩🇪"},{name:"Serbia",flag:"🇷🇸"},{name:"Jordania",flag:"🇯🇴"},{name:"Ghana",flag:"🇬🇭"}]},I:{teams:[{name:"Inglaterra",flag:"🏴󠁧󠁢󠁥󠁮󠁧󠁿"},{name:"Países Bajos",flag:"🇳🇱"},{name:"Irán",flag:"🇮🇷"},{name:"Sudáfrica",flag:"🇿🇦"}]},J:{teams:[{name:"Portugal",flag:"🇵🇹"},{name:"Japón",flag:"🇯🇵"},{name:"Egipto",flag:"🇪🇬"},{name:"Escocia",flag:"🏴󠁧󠁢󠁳󠁣󠁴󠁿"}]},K:{teams:[{name:"Croacia",flag:"🇭🇷"},{name:"Dinamarca",flag:"🇩🇰"},{name:"Uzbekistán",flag:"🇺🇿"},{name:"Costa Rica",flag:"🇨🇷"}]},L:{teams:[{name:"Polonia",flag:"🇵🇱"},{name:"Austria",flag:"🇦🇹"},{name:"Nueva Zelanda",flag:"🇳🇿"},{name:"Sudán del Sur",flag:"🇸🇸"}]}};
+const CPT=20;const STATES=[null,"owned","duplicate"];
+const TOTAL=20+CC_CARDS.length+Object.values(GROUPS).reduce((s,g)=>s+g.teams.length,0)*CPT;
+const lbl=(i)=>i===0?"Escudo":i===1?"Foto":`#${i-1}`;
+function App(){
+  const [cards,setCards]=React.useState({});
+  const [loading,setLoading]=React.useState(true);
+  const [editMode,setEditMode]=React.useState(false);
+  const [showPin,setShowPin]=React.useState(false);
+  const [pin,setPin]=React.useState("");
+  const [pinErr,setPinErr]=React.useState(false);
+  const [tab,setTab]=React.useState("FWC");
+  const [openTeam,setOpenTeam]=React.useState(null);
+  const [showDupes,setShowDupes]=React.useState(false);
+  React.useEffect(()=>{const ref=db.ref("cards");ref.on("value",snap=>{setCards(snap.val()||{});setLoading(false);});return()=>ref.off();},[]);
+  const toggle=(id)=>{if(!editMode)return;const cur=cards[id]||null;const next=STATES[(STATES.indexOf(cur)+1)%STATES.length];const r=db.ref(`cards/${id}`);next===null?r.remove():r.set(next);};
+  const doPin=()=>{if(pin===EDIT_PIN){setEditMode(true);setShowPin(false);setPin("");setPinErr(false);}else{setPinErr(true);setPin("");}};
+  const owned=Object.values(cards).filter(v=>v==="owned").length;
+  const dupes=Object.values(cards).filter(v=>v==="duplicate").length;
+  const pct=Math.round(((owned+dupes)/TOTAL)*100);
+  const ss=(ids)=>({owned:ids.filter(id=>cards[id]==="owned").length,dupes:ids.filter(id=>cards[id]==="duplicate").length,missing:ids.length-ids.filter(id=>cards[id]==="owned").length-ids.filter(id=>cards[id]==="duplicate").length});
+  const tids=(g,ti)=>Array.from({length:CPT},(_,ci)=>`T-${g}-${ti}-${ci}`);
+  const allDupes=()=>{const out=[];FWC_CARDS.forEach(c=>{if(cards[c.id]==="duplicate")out.push({label:c.label,sec:"⭐ FWC"});});CC_CARDS.forEach(c=>{if(cards[c.id]==="duplicate")out.push({label:`${c.label} ${c.name}`,sec:"🥤 Coca-Cola"});});Object.keys(GROUPS).forEach(g=>{GROUPS[g].teams.forEach((t,ti)=>{for(let ci=0;ci<CPT;ci++){const id=`T-${g}-${ti}-${ci}`;if(cards[id]==="duplicate")out.push({label:`${t.flag} ${t.name} - ${lbl(ci)}`,sec:`Grupo ${g}`});}});});return out;};
+  return <>
+    {showPin&&<div className="modal-overlay" onClick={()=>{setShowPin(false);setPin("");setPinErr(false);}}>
+      <div className="modal-box" onClick={e=>e.stopPropagation()}>
+        <h2>🔐 Modo edición</h2><p>INGRESA TU PIN SECRETO</p>
+        <input className="pin-input" type="password" maxLength={6} value={pin} onChange={e=>{setPin(e.target.value);setPinErr(false);}} onKeyDown={e=>e.key==="Enter"&&doPin()} autoFocus placeholder="••••"/>
+        {pinErr&&<div className="pin-error">PIN incorrecto ❌</div>}
+        <button className="btn btn-green" onClick={doPin}>ENTRAR</button>
+        <button className="btn btn-ghost" onClick={()=>{setShowPin(false);setPin("");setPinErr(false);}}>Cancelar</button>
+      </div>
+    </div>}
+    <div className="header">
+      <div className="header-top">
+        <span className="trophy">🏆</span>
+        <div className="title-block"><h1>Mi Álbum Mundial 2026</h1><p>{TOTAL} estampas en total</p></div>
+        <div className="header-actions">
+          {editMode?<span className="edit-badge"><span className="edit-dot"/>EDITANDO</span>:<span className="view-badge">👁 Solo ver</span>}
+          <button className={`hbtn ${showDupes?"active":""}`} onClick={()=>setShowDupes(d=>!d)}>🔄 {dupes}</button>
+          {!editMode?<button className="hbtn" onClick={()=>setShowPin(true)}>🔑 Editar</button>:<button className="hbtn" onClick={()=>setEditMode(false)}>🔒 Salir</button>}
+        </div>
+      </div>
+      <div className="stats-row">
+        <div className="stat-card sc-green"><div className="stat-num">{owned}</div><div className="stat-label">Tengo</div></div>
+        <div className="stat-card sc-yellow"><div className="stat-num">{dupes}</div><div className="stat-label">Repetidas</div></div>
+        <div className="stat-card sc-gray"><div className="stat-num">{TOTAL-owned-dupes}</div><div className="stat-label">Me faltan</div></div>
+      </div>
+      <div className="progress-wrap">
+        <div className="progress-track"><div className="progress-fill" style={{width:`${pct}%`}}/></div>
+        <div className="progress-pct">{pct}%</div>
+      </div>
+    </div>
+    <div className="tabs-row">
+      {["FWC","CC",...Object.keys(GROUPS)].map(t=>(
+        <button key={t} className={`tab-btn ${t==="FWC"?"special":t==="CC"?"cc":""} ${tab===t?"active":""}`} onClick={()=>{setTab(t);setOpenTeam(null);setShowDupes(false);}}>
+          {t==="FWC"?"⭐ Historia":t==="CC"?"🥤 Coca-Cola":`Grupo ${t}`}
+        </button>
+      ))}
+    </div>
+    <div className="legend">
+      <div className="leg-item"><div className="leg-dot ld-empty"/>Vacía</div>
+      <div className="leg-item"><div className="leg-dot ld-owned"/>La tengo</div>
+      <div className="leg-item"><div className="leg-dot ld-dup"/>Repetida</div>
+      {editMode&&<span className="leg-hint">Toca para cambiar ✏️</span>}
+    </div>
+    {loading?<div className="loading"><div className="spinner"/>CARGANDO...</div>
+    :showDupes?<div className="dup-panel">
+      <div className="dup-title">Mis repetidas 🔄</div>
+      {(()=>{const d=allDupes();if(!d.length)return<div className="dup-empty">¡Aún no tienes repetidas! 🎉</div>;const g=d.reduce((a,x)=>{(a[x.sec]=a[x.sec]||[]).push(x);return a;},{});return Object.entries(g).map(([sec,items])=>(<div key={sec}><div className="dup-sec-label">{sec}</div><div className="dup-grid">{items.map((x,i)=><div key={i} className="dup-tag">{x.label}</div>)}</div></div>));})()}
+    </div>
+    :tab==="FWC"?<div className="section">
+      <div className="sec-title">⭐ Historia del Mundial</div>
+      <div className="sec-sub">ESTAMPAS FWC1 – FWC20 · SECCIÓN INICIAL DEL ÁLBUM</div>
+      <div className="fwc-grid">{FWC_CARDS.map(c=>{const st=cards[c.id]||null;return<div key={c.id} className={`fwc-slot ${st||""} ${editMode?"editable":""}`} onClick={()=>toggle(c.id)}><div className="fwc-num">{c.label}</div><div className="fwc-icon">{st==="owned"?"✅":st==="duplicate"?"🔁":"·"}</div></div>;})}</div>
+    </div>
+    :tab==="CC"?<div className="section">
+      <div className="sec-title">🥤 Coca-Cola Stars</div>
+      <div className="sec-sub">ESTAMPAS CC1 – CC14 · EXCLUSIVAS EN OXXO</div>
+      <div className="cc-note">⚠️ Solo se obtienen comprando 2 botellas de Coca-Cola 600ml en OXXO</div>
+      <div className="cc-grid">{CC_CARDS.map(c=>{const st=cards[c.id]||null;return<div key={c.id} className={`cc-slot ${st||""} ${editMode?"editable":""}`} onClick={()=>toggle(c.id)}><div className="cc-num">{c.label}</div><div className="cc-name">{c.name}</div><div className="cc-state">{st==="owned"?"✅":st==="duplicate"?"🔁":"·"}</div></div>;})}</div>
+    </div>
+    :<div className="section">
+      <div className="group-header"><div className="group-letter">{tab}</div><div className="group-word">Grupo {tab}</div></div>
+      {GROUPS[tab].teams.map((team,ti)=>{const ids=tids(tab,ti);const ts=ss(ids);const isOpen=openTeam===ti;return<div className="team-card" key={ti}><div className="team-header" onClick={()=>setOpenTeam(isOpen?null:ti)}><span className="team-flag">{team.flag}</span><span className="team-name-txt">{team.name}</span><span className="mbadge mb-owned">{ts.owned} ✓</span>{ts.dupes>0&&<span className="mbadge mb-dup">{ts.dupes} ×</span>}<span className="mbadge mb-miss">{ts.missing} faltan</span><span className={`expand-arrow ${isOpen?"open":""}`}>▼</span></div>{isOpen&&<div className="card-grid">{ids.map((id,ci)=>{const st=cards[id]||null;return<div key={ci} className={`card-slot ${st||""} ${editMode?"editable":""}`} onClick={()=>toggle(id)}><div className="card-lbl">{lbl(ci)}</div><div className="card-icon">{st==="owned"?"✅":st==="duplicate"?"🔁":"·"}</div></div>;})}</div>}</div>;})}
+    </div>}
+  </>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
